@@ -1,0 +1,11 @@
+services:
+  tftpd:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    restart: unless-stopped
+    ports:
+      - "69:69/udp"
+    volumes:
+      - /srv/tftp/:/srv/tftp/
+
