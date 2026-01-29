@@ -11,7 +11,7 @@
 #FROM debian:bookworm-20250203
 #
 # for Nerces v1.12.0
-FROM elixir:1.19.1-otp-28
+FROM mirror.gcr.io/library/elixir:1.19.1-otp-28
 
 LABEL maintainer="Buildroot mailing list <buildroot@buildroot.org>" \
       vendor="Buildroot" \
@@ -25,6 +25,8 @@ ARG TAR_VERSION="1.35"
 
 ARG USERNAME=br-user
 ARG PASSWORD=br-user
+ARG http_proxy=
+ARG https_proxy=
 
 # Setup environment
 ENV DEBIAN_FRONTEND=noninteractive
@@ -64,8 +66,11 @@ RUN apt-get update && \
 
 #
 # Build host-tar
-RUN curl -sfL https://ftpmirror.gnu.org/tar/tar-${TAR_VERSION}.tar.xz | \
+# https://ftpmirror.gnu.org/tar/tar-${TAR_VERSION}.tar.xz
+# https://archive.ubuntu.com/ubuntu/pool/main/t/tar/tar_1.35+dfsg.orig.tar.xz
+RUN curl -sfL https://archive.ubuntu.com/ubuntu/pool/main/t/tar/tar_1.35+dfsg.orig.tar.xz | \
     tar -Jx -C /tmp && \
+    mv /tmp/tar-${TAR_VERSION}+dfsg /tmp/tar-${TAR_VERSION} && \
     cd /tmp/tar-${TAR_VERSION} && \
     FORCE_UNSAFE_CONFIGURE=1 ./configure \
         --disable-year2038 && \
@@ -77,15 +82,20 @@ RUN curl -sfL https://ftpmirror.gnu.org/tar/tar-${TAR_VERSION}.tar.xz | \
 RUN sed -i 's/# \(en_US.UTF-8\)/\1/' /etc/locale.gen && \
     /usr/sbin/locale-gen
 
-RUN useradd -u 1000 -ms /bin/bash br-user && \
-    chown -R br-user:br-user /home/br-user && \
-    /bin/echo $USERNAME:$PASSWORD | chpasswd && \
-    /bin/echo "$USERNAME   ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+# 特権が必要
+COPY fixup_ids.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
-USER br-user
-WORKDIR /home/br-user
-RUN mix local.hex --force && mix local.rebar --force && mix archive.install hex nerves_bootstrap
+RUN useradd -u 1000 -ms /bin/bash br-user && \
+    chown -R br-user:br-user /home/br-user
+
+RUN echo "br-user ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/user
+
+# br-userのホームディレクトリが揮発するので Dockerfileでは実行しない.
+# RUN mix local.hex --force && mix local.rebar --force && mix archive.install hex nerves_bootstrap
 
 ENV HOME=/home/br-user
 ENV LC_ALL=en_US.UTF-8
+
+ENTRYPOINT ["/entrypoint.sh"]
 

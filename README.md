@@ -39,3 +39,4 @@ armad# Dockerfile collections
 ## ディレクトリ構成
 
 armadaaaa
+docker build --no-cache=true  --build-arg http_proxy=${http_proxy}  --build-arg https_proxy=${https_proxy} . -t br-dev:latest
