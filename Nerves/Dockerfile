@@ -60,6 +60,9 @@ RUN apt-get update && \
         wget \
         sudo \
         less \
+        squashfs-tools \
+        libmnl-dev \
+        ssh-askpass \
         && \
     apt-get -y autoremove && \
     apt-get -y clean
@@ -81,6 +84,13 @@ RUN curl -sfL https://archive.ubuntu.com/ubuntu/pool/main/t/tar/tar_1.35+dfsg.or
 # To be able to generate a toolchain with locales, enable one UTF-8 locale
 RUN sed -i 's/# \(en_US.UTF-8\)/\1/' /etc/locale.gen && \
     /usr/sbin/locale-gen
+
+# Install fwup
+ENV FWUP_VERSION="1.15.0"
+RUN wget https://github.com/fwup-home/fwup/releases/download/v${FWUP_VERSION}/fwup_${FWUP_VERSION}_amd64.deb && \
+            apt-get install -y ./fwup_${FWUP_VERSION}_amd64.deb && \
+            rm ./fwup_${FWUP_VERSION}_amd64.deb && \
+            rm -rf /var/lib/apt/lists/*
 
 # 特権が必要
 COPY fixup_ids.sh /entrypoint.sh
