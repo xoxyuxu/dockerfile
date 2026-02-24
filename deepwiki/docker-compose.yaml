@@ -1,0 +1,22 @@
+services:
+  deepwiki:
+    image: ghcr.io/asyncfuncai/deepwiki-open:latest
+    container_name: deepwiki
+    ports:
+      - "8001:8001"
+      - "3000:3000"
+    environment:
+      - PORT=8001
+      - NODE_ENV=production
+      - SERVER_BASE_URL=http://localhost:8001
+      # Windows版Ollamaに接続
+      - OLLAMA_URL=http://192.168.1.9:11434
+      - OLLAMA_BASE_URL=http://192.168.1.9:11434
+      - OLLAMA_HOST=http://192.168.1.9:11434
+      - OLLAMA_API_BASE=http://192.168.1.9:11434
+
+    volumes:
+      - $HOME/.adalflow:/root/.adalflow
+      - ./embedder.json:/app/api/config/embedder.json:ro
+
+# ollama serviceは削除（Windows版を使うため）
