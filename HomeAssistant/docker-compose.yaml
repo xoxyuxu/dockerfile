@@ -1,0 +1,23 @@
+
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: "ghcr.io/home-assistant/home-assistant:stable"
+    environment:
+      - TZ=Asia/Tokyo
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro 
+      - /dev/serial:/dev/serial:ro
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+#    ports:
+#      - 8123:8123
+    privileged: true
+    restart: unless-stopped
+    network_mode: host
+
